@@ -1,0 +1,34 @@
+[package]
+name = "formply-doc"
+description = "FormPly3D document model: parameters and expressions, sketches and features on a parametric timeline, incremental evaluation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+formply-viewport = { workspace = true }
+plycore-ops = { workspace = true }
+plycore-record = { workspace = true }
+plycore-tess = { workspace = true }
+formply-color = { workspace = true }
+formply-geom = { workspace = true }
+formply-develop = { workspace = true }
+formply-sketch = { workspace = true }
+formply-kernel = { workspace = true }
+formply-profile = { workspace = true }
+formply-render = { workspace = true }
+formply-derive = { workspace = true }
+formply-format = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+thiserror = { workspace = true }
+log = { workspace = true }
+sha2 = { workspace = true }
+web-time = { workspace = true }
+
+# Lists the format change files (build.rs).
+[build-dependencies]
+formply-format = { workspace = true }

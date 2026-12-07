@@ -1,0 +1,14 @@
+[package]
+name = "formply-develop"
+description = "FormPly3D sheet development: plycore's, with FormPly3D's wording of its refusals"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+plycore-ops = { workspace = true }
+plycore-record = { workspace = true }
+thiserror = { workspace = true }

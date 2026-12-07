@@ -1,0 +1,31 @@
+[package]
+name = "formply-kernel"
+description = "FormPly3D B-rep kernel boundary: solids, extrude/revolve/booleans/fillets, meshes, measures and STEP, behind our own API (implemented with plycore)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+plycore-record = { workspace = true }
+plycore-ops = { workspace = true }
+plycore-tess = { workspace = true }
+formply-geom = { workspace = true }
+formply-smlib = { workspace = true }
+formply-profile = { workspace = true }
+plycore-step = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+spade = { workspace = true }
+web-time = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rayon = { workspace = true }
+
+[dev-dependencies]
+formply-profile = { workspace = true, features = ["enabled"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
