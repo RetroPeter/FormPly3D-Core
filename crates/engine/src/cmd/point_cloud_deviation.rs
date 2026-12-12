@@ -23,7 +23,6 @@ pub static COMMANDS: &[CommandSpec] =
     &[CommandSpec::new("pointcloud.deviation", "Point Cloud Deviation", crate::checked!("pointcloud.deviation", deviation))
         .icon("compare")
         .noundo()
-        .read_only()
         .contract(&CONTRACT)
         .output(output_schema_for::<PointCloudDeviationResult>)
         .params(

@@ -33,4 +33,4 @@ MIT or Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](
 The origin and notices of the material taken over are in [NOTICE](NOTICE), the licences of the
 Rust dependencies in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
-© 2026 Peter Schäfer (Peter Klecks)
+© 2026 Peter Schäfer (RetroPeter)

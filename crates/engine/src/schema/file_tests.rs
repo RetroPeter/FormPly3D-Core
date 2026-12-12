@@ -42,12 +42,10 @@ fn schemas_and_the_key_check_agree() {
         input_schema_for::<OpenParams>(),
         &[
             "folder",
-            "format",
             "geometry",
             "history",
             "max_points",
             "names",
-            "options",
             "origin",
             "path",
             "read_only",
@@ -55,7 +53,6 @@ fn schemas_and_the_key_check_agree() {
             "reuse_import",
             "units",
             "up",
-            "verify",
         ],
     );
     assert_keys(input_schema_for::<RecoveryListParams>(), &["dir"]);
@@ -186,7 +183,6 @@ fn replies_match_the_output_schema() {
         newer_file: None,
         warnings: None,
         param_warnings: Vec::new(),
-        signature: None,
     };
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(busy)).unwrap_or_default());
     // A design a newer FormPly3D saved: the notice and what wasn't read.
@@ -206,7 +202,6 @@ fn replies_match_the_output_schema() {
         }),
         warnings: Some(vec!["Saved by a newer FormPly3D".into(), "Not read: feature 3. Saving keeps it.".into()]),
         param_warnings: Vec::new(),
-        signature: None,
     };
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(newer)).unwrap_or_default());
     let warned = run(&mut s, "doc.open", json!({"path": at("part.formply"), "pathh": 1}));

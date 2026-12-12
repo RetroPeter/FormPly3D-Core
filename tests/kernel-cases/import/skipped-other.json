@@ -41,7 +41,7 @@
  },
  {
   "source": "#1613",
-  "why": "Fusion .f3d exchange provider (closed PR), not geometry"
+  "why": "exchange provider for a proprietary CAD format (closed PR), not geometry"
  },
  {
   "source": "#1626",

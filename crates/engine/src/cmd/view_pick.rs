@@ -21,7 +21,6 @@ const MAX_RAYS: usize = 1024;
 pub static COMMANDS: &[CommandSpec] = &[CommandSpec::new("view.pick", "Pick by Ray", crate::checked!("view.pick", pick))
     .icon("inspect")
     .noundo()
-    .read_only()
     .contract(&PICK_CONTRACT)
     .output(output_schema_for::<ViewPickResult>)
     .params(

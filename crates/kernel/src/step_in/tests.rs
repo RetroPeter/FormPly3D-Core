@@ -1031,7 +1031,7 @@ pub(super) fn lifted_bezier_block(lift: f64) -> String {
 /// A tetrahedron whose spline face's control net steps back 0.5 µm along each of its sides
 /// (tests/step-regressions/net_steps_back_within_tolerance.step): the steps are taken out when it
 /// is read, so SMLib's check takes the part. As written the check failed it on "Bad NonMonotonic
-/// CPts", and every cut, join or fillet on it was refused (a Fusion 360 export's surface and edge
+/// CPts", and every cut, join or fillet on it was refused (a commercial CAD export's surface and edge
 /// curve did the same, by 0.4 to 0.9 µm).
 #[test]
 fn a_spline_face_whose_control_net_steps_back_within_the_tolerance_imports_checked() {
@@ -1500,7 +1500,7 @@ fn a_surface_models_closed_shell_beside_a_sheet_is_a_solid_of_its_own() {
 }
 
 /// A surface model whose shells are all OPEN_SHELLs, one of them closed all the same (a unit
-/// cube) beside a sheet of two faces, the first used against its plane (as SolidWorks 2011 wrote
+/// cube) beside a sheet of two faces, the first used against its plane (as a commercial CAD program wrote
 /// a vendor part): SMLib's export walks that face as its plane faces and numbers the edges and
 /// vertices otherwise than the reader, its faces still in the reader's order. The model comes in
 /// as one body of all its faces, each the file's face it was; it once came in as nothing ("SMLib
@@ -2264,7 +2264,7 @@ fn pin_end(major: f64, r: f64) -> (f64, f64) {
 /// apple's part from the cylinder at z = 0 up over the tube's top and down to where the tube
 /// meets the axis, a pole in a dimple ([`pin_end`], with the cylinder's side and its disc).
 /// Major 1, minor 2 (the tube meets the axis at z = √3: V = 3√3π + 8π²/3, area
-/// 4π(2π/3 + √3)), written as a TOROIDAL_SURFACE (as SolidWorks writes it) and as the schema's
+/// 4π(2π/3 + √3)), written as a TOROIDAL_SURFACE (as commercial CAD programs write it) and as the schema's
 /// DEGENERATE_TOROIDAL_SURFACE, its apple selected; with a seam to the pole, and with the
 /// circle at z = 0 its one bound (the reader adds the seam).
 #[test]
@@ -2289,7 +2289,7 @@ fn pin_with_cylinder(major: f64, minor: f64) -> (f64, f64) {
     (v + 2.0 * PI * outer * outer, a + 4.0 * PI * outer + PI * outer * outer)
 }
 
-/// A nearly round pin end as SolidWorks writes it: a spindle torus of major radius 0.005 and
+/// A nearly round pin end as commercial CAD programs write it: a spindle torus of major radius 0.005 and
 /// minor 0.345 on a cylinder of radius 0.35, its apple's part in two halves (u in [0, π] and
 /// [π, 2π]) between the meridians at u = 0 and π, which meet at an apex vertex written at the
 /// tube's top, z = 0.345: 3.6e-5 mm above the pole (z = √(0.345² − 0.005²)), in a file of

@@ -115,7 +115,7 @@
   "prefs.invert_curved_roll_arrows": "Apgriezt izliektās griešanas bultas",
   "prefs.invert_curved_roll_arrows_note": "Divas izliektās bultas navigatora stūrī griež skatu ekrāna plaknē. Ieslēgts: pulksteņrādītāja virziena bulta griež pretēji pulksteņrādītāja virzienam, un pretēji pulksteņrādītāja virzienam vērstā bulta griež pulksteņrādītāja virzienā. Izslēgts: katra bulta griež skatu tajā virzienā, kurā tā ir izliekta.",
   "prefs.invert_navigator_arrows": "Apgriezt navigatora rotācijas bultas",
-  "prefs.invert_navigator_arrows_note": "Bultas ap navigatoru orbitē kameru tajā virzienā, kurā tās norāda, kā Fusion un Inventor: kreisā bulta norāda pa labi un pagriež kameru pa labi. Izslēgts: bulta pagriež skatu uz to pusi, kurā tā atrodas, tāpēc kreisā bulta pagriež kameru pa kreisi. Izliektās griešanas bultas netiek ietekmētas.",
+  "prefs.invert_navigator_arrows_note": "Bultas ap navigatoru orbitē kameru tajā virzienā, kurā tās norāda: kreisā bulta norāda pa labi un pagriež kameru pa labi. Izslēgts: bulta pagriež skatu uz to pusi, kurā tā atrodas, tāpēc kreisā bulta pagriež kameru pa kreisi. Izliektās griešanas bultas netiek ietekmētas.",
   "prefs.keep_hover_while_navigating": "Saglabāt izcelšanu, kamēr skats kustas",
   "prefs.keep_hover_while_navigating_note": "Skaldne zem kursora saglabā izcelšanu, kamēr skats zem tā kustas (izslēgts: izcelšana pazūd, kamēr skats kustas, kā agrāk, #2130)",
   "prefs.keep_work_on_tab_switch": "Paturēt dialoglodziņus un rīkus atvērtus, pārslēdzot modeļus",

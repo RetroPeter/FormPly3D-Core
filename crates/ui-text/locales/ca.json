@@ -115,7 +115,7 @@
   "prefs.invert_curved_roll_arrows": "Invertir les fletxes de gir corbes",
   "prefs.invert_curved_roll_arrows_note": "Les dues fletxes corbes de la cantonada del navegador giren la vista dins del pla de la pantalla. Activat: la fletxa horària gira en sentit antihorari i l'antihorària gira en sentit horari. Desactivat: cada fletxa gira la vista cap on es corba.",
   "prefs.invert_navigator_arrows": "Invertir les fletxes de rotació del navegador",
-  "prefs.invert_navigator_arrows_note": "Les fletxes al voltant del navegador orbiten la càmera cap on apunten, com a Fusion i Inventor: la fletxa de l'esquerra apunta a la dreta i mou la càmera a la dreta. Desactivat: una fletxa gira la vista cap al costat on és, així que la fletxa esquerra mou la càmera a l'esquerra. Les fletxes de gir corbes no s'hi veuen afectades.",
+  "prefs.invert_navigator_arrows_note": "Les fletxes al voltant del navegador orbiten la càmera cap on apunten: la fletxa de l'esquerra apunta a la dreta i mou la càmera a la dreta. Desactivat: una fletxa gira la vista cap al costat on és, així que la fletxa esquerra mou la càmera a l'esquerra. Les fletxes de gir corbes no s'hi veuen afectades.",
   "prefs.keep_hover_while_navigating": "Mantenir el ressaltat mentre es mou la vista",
   "prefs.keep_hover_while_navigating_note": "La cara sota el punter conserva el seu ressaltat mentre la vista es mou sota ella (desactivat: el ressaltat s'apaga mentre es mou la vista, com abans, #2130)",
   "prefs.keep_work_on_tab_switch": "Mantenir els diàlegs i les eines oberts en canviar de disseny",

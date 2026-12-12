@@ -368,7 +368,7 @@ const FEATURE_MARGIN: f64 = 0.25;
 /// between the two vertices of an edge. `None` when `stated` already resolves every edge.
 ///
 /// A file's uncertainty is one number for everything in it, and exporters write a round one
-/// (Fusion: 0.01 mm) beside geometry far finer (edges of 0.2 to 10 um in the same file). Taken
+/// (commercial CAD: 0.01 mm) beside geometry far finer (edges of 0.2 to 10 um in the same file). Taken
 /// as the solid's tolerance, such edges read as zero-length edges, coincident edges and loops
 /// that turn the wrong way, and the kernel refuses every operation on the solid.
 fn feature_tolerance(brep: &Brep, stated: f64) -> Option<f64> {

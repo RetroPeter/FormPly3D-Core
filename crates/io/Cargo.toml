@@ -23,12 +23,6 @@ formply-geom = { workspace = true }
 formply-kernel = { workspace = true }
 formply-doc = { workspace = true }
 formply-format = { workspace = true }
-# Signed provenance records in a design container (`src/design/provenance.rs`).
-ciborium = { workspace = true }
-serde_bytes = { workspace = true }
-coset = { workspace = true }
-ed25519-dalek = { workspace = true }
-pgp = { workspace = true }
 formply-profile = { workspace = true }
 formply-sketch = { workspace = true }
 thiserror = { workspace = true }
@@ -84,5 +78,3 @@ formply-sketch = { workspace = true }
 formply-testkit = { workspace = true }
 # The mesh path's stats, built by hand in the export notes' test.
 plycore-tess = { workspace = true }
-# Provenance tests sign with a software OpenPGP key, so they need no GnuPG or smartcard.
-rand = "0.8"

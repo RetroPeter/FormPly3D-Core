@@ -115,7 +115,7 @@
   "prefs.invert_curved_roll_arrows": "Odwróć zakrzywione strzałki przechylenia",
   "prefs.invert_curved_roll_arrows_note": "Dwie zakrzywione strzałki w rogu nawigatora przechylają widok w płaszczyźnie ekranu. Włączone: strzałka zgodna z ruchem wskazówek zegara przechyla widok przeciwnie do ruchu wskazówek, a strzałka przeciwna – zgodnie z nim. Wyłączone: każda strzałka przechyla widok w stronę, w którą jest wygięta.",
   "prefs.invert_navigator_arrows": "Odwróć strzałki obrotu nawigatora",
-  "prefs.invert_navigator_arrows_note": "Strzałki wokół nawigatora obracają kamerę w kierunku, który wskazują, jak w Fusion i Inventorze: strzałka po lewej wskazuje w prawo i obraca kamerę w prawo. Wyłączone: strzałka obraca widok w stronę, po której się znajduje, więc lewa strzałka obraca kamerę w lewo. Nie dotyczy to zakrzywionych strzałek przechylenia.",
+  "prefs.invert_navigator_arrows_note": "Strzałki wokół nawigatora obracają kamerę w kierunku, który wskazują: strzałka po lewej wskazuje w prawo i obraca kamerę w prawo. Wyłączone: strzałka obraca widok w stronę, po której się znajduje, więc lewa strzałka obraca kamerę w lewo. Nie dotyczy to zakrzywionych strzałek przechylenia.",
   "prefs.keep_hover_while_navigating": "Zachowuj wyróżnienie podczas ruchu widoku",
   "prefs.keep_hover_while_navigating_note": "Ściana pod wskaźnikiem zachowuje wyróżnienie, gdy widok przesuwa się pod nim (wyłączone: wyróżnienie znika podczas ruchu widoku, jak dotąd, #2130)",
   "prefs.keep_work_on_tab_switch": "Zachowuj otwarte okna i narzędzia przy przełączaniu projektów",

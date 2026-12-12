@@ -1316,12 +1316,6 @@ fn hostile_params_never_panic() {
                         // call behind one lock, so building the box for each of the ~3000 calls
                         // ran one after another on every thread (over half an hour in CI).
                         let mut start = Session::default();
-                        // Hostile plugin ids must never name packages in the user's real install folder.
-                        start.plugin_state.plugins_dir = Some(formply_io::vfs::temp_dir().join(format!(
-                            "formply-hostile-plugins-{}-{}",
-                            std::process::id(),
-                            id.replace('.', "-")
-                        )));
                         let _ = start.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10}));
                         let _ = start.execute("sketch.create", &json!({"plane": "XY"}));
                         let _ = start.execute("sketch.rectangle.two_point", &json!({"p0": [0, 0], "p1": [5, 5]}));
@@ -1434,7 +1428,7 @@ fn command_ids_resolve_one_way() {
 /// Only FormPly3D's own dotted ids name commands; other ids are unknown commands.
 #[test]
 fn only_own_ids_name_commands() {
-    for old in ["Extrude", "SketchCreate", "FusionFilletEdgesCommand"] {
+    for old in ["Extrude", "SketchCreate", "LegacyFilletEdgesCommand"] {
         assert!(find_command(old).is_none(), "{old}");
         let mut s = Session::default();
         let err = s.execute(old, &serde_json::json!({})).unwrap_err();
@@ -1451,7 +1445,7 @@ fn unknown_commands_suggest_the_closest_ids() {
     assert_eq!(msg("file.open"), "unknown command `file.open` (did you mean `doc.open`, `panel.open` or `drawing.open`?)");
     assert!(msg("solid.extrud").starts_with("unknown command `solid.extrud` (did you mean `solid.extrude`"), "{}", msg("solid.extrud"));
     assert!(msg("Extrude").contains("`solid.extrude`"), "{}", msg("Extrude"));
-    assert_eq!(msg("FusionFilletEdgesCommand"), "unknown command `FusionFilletEdgesCommand`");
+    assert_eq!(msg("LegacyFilletEdgesCommand"), "unknown command `LegacyFilletEdgesCommand`");
     let long = "x".repeat(10_000);
     assert_eq!(msg(&long), format!("unknown command `{long}`"));
 }

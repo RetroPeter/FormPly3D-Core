@@ -87,7 +87,7 @@
   "prefs.invert_curved_roll_arrows": "反轉彎曲的翻滾箭頭",
   "prefs.invert_curved_roll_arrows_note": "立方體角落的兩個彎曲箭頭在螢幕平面內翻滾視圖。開啟：順時針箭頭逆時針翻滾，逆時針箭頭順時針翻滾。關閉：每個箭頭按其彎曲方向翻滾視圖。",
   "prefs.invert_navigator_arrows": "反轉視圖立方體的旋轉箭頭",
-  "prefs.invert_navigator_arrows_note": "立方體周圍的箭頭按箭頭所指的方向轉動相機，與 Fusion 和 Inventor 相同：左側箭頭指向右，相機向右轉動。關閉：箭頭把立方體轉向它所在的那一面，因此左側箭頭使相機向左轉動。彎曲的翻滾箭頭不受影響。",
+  "prefs.invert_navigator_arrows_note": "立方體周圍的箭頭按箭頭所指的方向轉動相機：左側箭頭指向右，相機向右轉動。關閉：箭頭把立方體轉向它所在的那一面，因此左側箭頭使相機向左轉動。彎曲的翻滾箭頭不受影響。",
   "prefs.keep_work_on_tab_switch": "切換設計時保持對話框和工具開啟",
   "prefs.keep_work_on_tab_switch_note": "每個設計標籤頁保留其開啟的對話框或工具（包括其中已選擇和輸入的內容）以及工具欄選項卡。回到該設計時它們仍在原處。關閉時：切換設計會取消它們並顯示“模型”選項卡。",
   "prefs.labels": "標籤",

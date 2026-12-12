@@ -52,7 +52,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(concat!("path | text: airfoil coordinates (.dat, Selig or Lednicer, told apart by content; format?: \"selig\" | \"lednicer\" overrides); chord: mm (> 0); pivot?: share of the chord that `at` places and `angle` turns about (0 leading edge, 0.25 quarter chord, 1 trailing edge; default 0); at?: [x,y] mm (default [0,0]); angle?: degrees, counter-clockwise about the pivot; flip?: bool, mirror across the chord line; tolerance?: mm within which points join (default 0.0001; a trailing edge within it is closed, else a line closes it); plane?: (when no sketch is active, a new sketch on it; default XY); name?: the new sketch's name. One fit point spline through every point; replies with the point count, the trailing edge's gap, the largest deviation of merged points and the largest bulge of the spline between points", created_doc!())),
     CommandSpec::new("sketch.drawing_bounds", "Drawing Size", crate::checked!("sketch.drawing_bounds", drawing_bounds))
         .icon("svg")
-        .noundo().read_only()
+        .noundo()
         .contract(&DRAWING_BOUNDS_CONTRACT)
         .output(output_schema_for::<DrawingBoundsResult>)
         .params("path | text: SVG or DXF (by `format`: \"svg\" | \"dxf\", default by the file name, else SVG); returns min, max, width and height of the drawn geometry in the file's own size, and for an SVG with a viewBox (or width and height) its sheet: {min, max, width, height}"),
@@ -1121,7 +1121,7 @@ EOF
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// #8155: an elliptical arc of a DXF (as Fusion writes one) comes into the sketch as exact
+    /// #8155: an elliptical arc of a DXF (as some CAD programs write one) comes into the sketch as exact
     /// conics, and the drawing's size is the arc's own, not the box round the conics' apexes.
     #[test]
     fn an_elliptical_arc_comes_in_as_conics_at_its_own_size() {

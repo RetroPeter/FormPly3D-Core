@@ -84,7 +84,6 @@ pub(crate) use features_more::{MAX_SKETCH_ID, SidePoint, SketchFrameId, axes_mas
 pub(crate) use file::import::realign_imports;
 pub(crate) use file::mesh_crease_angle;
 pub use file::open_steps::OpenSteps;
-pub use file::runs_plugin_importer;
 pub use file::use_import_cache_dir;
 pub(crate) use file::{GEOMETRY_MESSAGE, NAMES_MESSAGE, READER_MESSAGE, UP_MESSAGE, names_form, up_form, usable_path};
 pub(crate) use inspect::color_param;
@@ -128,8 +127,6 @@ mod model_selection;
 pub(crate) mod motion;
 mod notes;
 mod parts;
-mod plugin;
-mod plugin_storage;
 mod point_cloud;
 mod point_cloud_deviation;
 mod script;
@@ -247,8 +244,6 @@ pub struct CommandSpec {
     pub enabled: Enabled,
     pub run: Run,
     pub undoable: bool,
-    /// Command authority, independent of undo history. New commands require edit authority.
-    pub effect: craft_plugin::Effect,
     /// What runs instead of `run` when the command is given `live: true` (a frame of an
     /// interactive gesture, see [`Session::execute`]).
     pub live: Option<LiveRun>,
@@ -282,7 +277,6 @@ impl CommandSpec {
             enabled: always,
             run,
             undoable: true,
-            effect: craft_plugin::Effect::Edit,
             live: None,
             reads_model: true,
             planned: None,
@@ -341,11 +335,6 @@ impl CommandSpec {
     }
     pub const fn enabled(mut self, e: Enabled) -> Self {
         self.enabled = e;
-        self
-    }
-    /// Explicitly reviewed to leave the design and authoring state unchanged.
-    pub const fn read_only(mut self) -> Self {
-        self.effect = craft_plugin::Effect::Read;
         self
     }
     pub const fn noundo(mut self) -> Self {
@@ -497,8 +486,6 @@ pub fn command_specs() -> Vec<&'static CommandSpec> {
     v.extend(cell_grid::COMMANDS.iter());
     v.extend(mesh::COMMANDS.iter());
     v.extend(construct_auto::COMMANDS.iter());
-    v.extend(plugin::COMMANDS.iter());
-    v.extend(plugin_storage::COMMANDS.iter());
     v.extend(construct::COMMANDS.iter());
     v.extend(sheet::COMMANDS.iter());
     v.extend(plastic::COMMANDS.iter());

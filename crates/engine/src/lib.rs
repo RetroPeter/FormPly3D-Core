@@ -29,7 +29,6 @@ pub mod easyprint;
 pub mod frames;
 pub mod fuzz;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod gpg;
 pub mod licences;
 mod mesh_lines;
 pub mod occurrences;
@@ -37,7 +36,6 @@ pub mod origins;
 pub mod panels;
 pub mod params;
 pub mod print_check;
-pub mod plugin;
 pub mod product_scene;
 pub mod recovery;
 pub mod render_jobs;
@@ -103,11 +101,6 @@ pub enum EngineError {
     /// words it, and the call's stable code ([`formply_kernel::failure`]).
     #[error("{}", .0.error)]
     Feature(Box<FeatureFailure>),
-    #[error("plugin: {0}")]
-    Plugin(#[from] craft_plugin::HostError),
-    /// A plugin failed while it ran or was refused before it ran: named, with its file.
-    #[error("{}", .0.text())]
-    PluginFailed(Box<plugin::PluginFailure>),
     /// The host's pre-command check ([`Session::set_command_check`]) refused the command; the
     /// message is the reason it gave.
     #[error("{reason}")]
@@ -146,14 +139,6 @@ impl From<formply_kernel::KernelError> for EngineError {
 }
 
 impl EngineError {
-    /// The plugin host's error underneath, for a program to tell refusals apart.
-    pub fn host_error(&self) -> Option<&craft_plugin::HostError> {
-        match self {
-            EngineError::Plugin(error) => Some(error),
-            EngineError::PluginFailed(failure) => Some(&failure.error),
-            _ => None,
-        }
-    }
     /// The error a failed feature's result reports: internal when the kernel caught a panic,
     /// with the kernel call's code when the result has one.
     pub(crate) fn of_feature(r: &formply_doc::FeatureResult, error: String) -> EngineError {
@@ -591,14 +576,7 @@ impl ComputedCommands {
     /// Whether the source design and authoring context still match this result.
     pub fn is_current(&self, session: &Session) -> bool {
         let source = &self.source;
-        session.same_document_context(source)
-            && session.selection == source.selection
-            && (!self.steps.iter().any(|step| {
-                step.id.eq_ignore_ascii_case("plugin.run")
-                    || step.id.split_once('.').is_some_and(|(package, _)| source.plugin_state.packages.contains_key(package))
-            }) || (session.plugin_limits == source.plugin_limits
-                && session.disabled_plugins == source.disabled_plugins
-                && session.plugin_state == source.plugin_state))
+        session.same_document_context(source) && session.selection == source.selection
     }
 
     /// Whether the resulting document differs in content from its source.
@@ -682,14 +660,6 @@ pub struct Session {
     /// Opened read-only (`doc.open {read_only}`, the "open elsewhere" notice): saving to its own
     /// file is refused; Save As to another file is how its changes are kept.
     pub read_only: bool,
-    /// The provenance records the open file carries; a signed save appends one to them.
-    pub provenance_chain: Option<formply_io::ProvenanceChain>,
-    /// The last provenance verification of this design, when one was asked for.
-    pub provenance: Option<formply_io::ProvenanceReport>,
-    /// Set only by the app's own Save, after the user chose the key in Preferences: a script,
-    /// script or control-channel caller cannot make the engine sign with a keyring key on its own.
-    /// Not saved and not copied by [`Session::scratch`].
-    pub signing_allowed: bool,
     /// Whether the design's name is one its user chose for it (`file.new {name}`) rather than
     /// one it borrowed — from a file's name, a sample's name, or a file that stored another
     /// design's name. A borrowed name follows Save As to the new file's name (#4907); a name
@@ -720,12 +690,6 @@ pub struct Session {
     /// make construction geometry rather than normal geometry (off by default; #13142). A
     /// preference, kept like `auto_project` when another design is opened or started.
     pub project_construction: bool,
-    /// Host preferences; never saved in a design.
-    pub disabled_plugins: std::collections::BTreeSet<String>,
-    /// User resource ceilings; never loaded from or saved in a design.
-    pub plugin_limits: plugin::HostLimits,
-    /// Trusted package locations and folder grants, kept outside the design.
-    pub plugin_state: plugin::AppState,
     /// How calls that break a command's parameter contract are treated (off by default). It
     /// belongs to the session, not the design, so it survives opening and starting designs.
     pub param_check: schema::ParamCheck,
@@ -1196,9 +1160,6 @@ impl Session {
             uid: NEXT_UID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             disk: None,
             read_only: false,
-            provenance_chain: None,
-            provenance: None,
-            signing_allowed: false,
             user_named: false,
             open_preview: None,
             log: Vec::new(),
@@ -1209,9 +1170,6 @@ impl Session {
             followed: None,
             auto_project: true,
             project_construction: false,
-            disabled_plugins: Default::default(),
-            plugin_limits: plugin::default_host_limits(),
-            plugin_state: plugin::AppState::for_process(),
             param_check: schema::ParamCheck::Off,
             easyprint_upload: None,
             keep_print_faces: true,
@@ -1285,9 +1243,6 @@ impl Session {
         let project_construction = self.project_construction;
         let validation = self.validation();
         let single_surface_analysis = self.single_surface_analysis;
-        let disabled_plugins = self.disabled_plugins.clone();
-        let plugin_limits = self.plugin_limits;
-        let plugin_state = self.plugin_state.clone();
         let param_check = self.param_check;
         let easyprint_upload = self.easyprint_upload.take();
         let keep_print_faces = self.keep_print_faces;
@@ -1313,9 +1268,6 @@ impl Session {
         // already (`Session::opened_validating`).
         self.set_validation(validation);
         self.set_single_surface_analysis(single_surface_analysis);
-        self.disabled_plugins = disabled_plugins;
-        self.plugin_limits = plugin_limits;
-        self.plugin_state = plugin_state;
         self.param_check = param_check;
         self.easyprint_upload = easyprint_upload;
         self.keep_print_faces = keep_print_faces;
@@ -2396,9 +2348,6 @@ impl Session {
     /// gesture's end (`sketch.drag_end`, or whatever runs next after an abandoned gesture) brings
     /// the model up to date before anything reads it.
     pub fn execute(&mut self, id: &str, params: &Value) -> Result<Value> {
-        if let Some(call) = plugin::resolve_call(self, id, params)? {
-            return self.execute("plugin.run", &call);
-        }
         let spec = find_command(id).ok_or_else(|| EngineError::UnknownCommand(id.to_string()))?;
         if panels::commands::is_command(spec.id) {
             // Layout is application state. Even a missing capability must not
@@ -2831,9 +2780,6 @@ impl Session {
             uid: self.uid,
             disk: self.disk,
             read_only: self.read_only,
-            provenance_chain: self.provenance_chain.clone(),
-            provenance: self.provenance.clone(),
-            signing_allowed: false,
             user_named: self.user_named,
             open_preview: None,
             saved: self.saved.clone(),
@@ -2845,9 +2791,6 @@ impl Session {
             followed: None,
             auto_project: self.auto_project,
             project_construction: self.project_construction,
-            disabled_plugins: self.disabled_plugins.clone(),
-            plugin_limits: self.plugin_limits,
-            plugin_state: self.plugin_state.clone(),
             param_check: self.param_check,
             easyprint_upload: self.easyprint_upload.clone(),
             keep_print_faces: self.keep_print_faces,

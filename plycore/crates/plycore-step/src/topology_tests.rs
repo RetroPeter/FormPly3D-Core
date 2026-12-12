@@ -3293,7 +3293,7 @@ fn a_corner_off_a_face_where_it_ends_on_its_seam_is_on_the_face_and_its_trims_in
 }
 
 /// A disc (radius 30 mm, 18 mm high) with a flat cut off its side, its cylinder face going 330
-/// degrees about +z from 30.02 degrees to 360.02, in a file of uncertainty 0.02 mm (as Onshape
+/// degrees about +z from 30.02 degrees to 360.02, in a file of uncertainty 0.02 mm (as a commercial CAD program
 /// writes): the face ends 0.0105 mm past its frame's x axis, within the uncertainty, so its form
 /// ends on that quarter line and its frame is not turned. Its two rim arcs, labelled on that
 /// frame, run those 0.02 degrees into a fifth quarter of the grid. Each has a form that is its

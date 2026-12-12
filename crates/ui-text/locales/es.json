@@ -115,7 +115,7 @@
   "prefs.invert_curved_roll_arrows": "Invertir las flechas de giro curvo",
   "prefs.invert_curved_roll_arrows_note": "Las dos flechas curvas de la esquina del navegador giran la vista dentro del plano de la pantalla. Activado: la flecha horaria gira en sentido antihorario y la antihoraria gira en sentido horario. Desactivado: cada flecha gira la vista hacia donde se curva.",
   "prefs.invert_navigator_arrows": "Invertir las flechas de rotación del navegador",
-  "prefs.invert_navigator_arrows_note": "Las flechas alrededor del navegador orbitan la cámara hacia donde apuntan, como en Fusion e Inventor: la flecha de la izquierda apunta a la derecha y mueve la cámara a la derecha. Desactivado: una flecha gira la vista hacia el lado en el que está, así que la flecha izquierda mueve la cámara a la izquierda. Las flechas de giro curvo no se ven afectadas.",
+  "prefs.invert_navigator_arrows_note": "Las flechas alrededor del navegador orbitan la cámara hacia donde apuntan: la flecha de la izquierda apunta a la derecha y mueve la cámara a la derecha. Desactivado: una flecha gira la vista hacia el lado en el que está, así que la flecha izquierda mueve la cámara a la izquierda. Las flechas de giro curvo no se ven afectadas.",
   "prefs.keep_hover_while_navigating": "Mantener el resalte mientras se mueve la vista",
   "prefs.keep_hover_while_navigating_note": "La cara bajo el puntero conserva su resalte mientras la vista se mueve bajo ella (desactivado: el resalte se apaga mientras se mueve la vista, como antes, #2130)",
   "prefs.keep_work_on_tab_switch": "Mantener diálogos y herramientas abiertos al cambiar diseños",

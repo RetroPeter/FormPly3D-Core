@@ -5,7 +5,7 @@
  },
  {
   "source": "#14",
-  "why": "needs Fusion-written IGES files (commercial CAD output) that can't be rebuilt; the IGES reader's synthetic cases are 3359, 3806, 3845, 3886, 3912, 3913, 3972"
+  "why": "needs IGES files written by commercial CAD software that can't be rebuilt; the IGES reader's synthetic cases are 3359, 3806, 3845, 3886, 3912, 3913, 3972"
  },
  {
   "source": "#200",
@@ -37,7 +37,7 @@
  },
  {
   "source": "#1706",
-  "why": "needs the Fusion-written threaded part (wrong coordinates and negative volume); cause unknown, cannot be rebuilt synthetically"
+  "why": "needs the threaded part written by commercial CAD software (wrong coordinates and negative volume); cause unknown, cannot be rebuilt synthetically"
  },
  {
   "source": "#1708",

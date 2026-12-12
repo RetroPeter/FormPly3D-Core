@@ -422,13 +422,13 @@ pub static COMMANDS: &[CommandSpec] = &[
     ),
     CommandSpec::new("sketch.chain", "Chain", crate::checked!("sketch.chain", chain_cmd)).in_sketch_part().icon("chain")
         .enabled(in_sketch)
-        .noundo().read_only()
+        .noundo()
         .contract(&CHAIN_CONTRACT)
         .output(output_schema_for::<ChainResult>)
         .params("curve: id: the curves joined to it end to end (what a double-click selects)"),
     CommandSpec::new("sketch.solve", "Solve Sketch", crate::checked!("sketch.solve", solve_cmd)).in_sketch_part().icon("compute")
         .enabled(in_sketch)
-        .noundo().read_only()
+        .noundo()
         .contract(&SOLVE_CONTRACT)
         .output(output_schema_for::<SolveResult>)
         .params("reports the solver status and degrees of freedom"),

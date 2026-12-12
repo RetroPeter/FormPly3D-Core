@@ -33,4 +33,4 @@ MIT oder Apache-2.0, nach Wahl ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LIC
 Herkunft und Hinweise der übernommenen Teile stehen in [NOTICE](NOTICE), die Lizenzen der
 Rust-Abhängigkeiten in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
-© 2026 Peter Schäfer (Peter Klecks)
+© 2026 Peter Schäfer (RetroPeter)

@@ -23,17 +23,14 @@ use formply_io::Format;
 use super::CommandSpec;
 use super::print_face;
 use crate::params::{bad, bool_, num, str_, string_list};
-#[cfg(not(target_arch = "wasm32"))]
-use crate::schema::file::GpgKeyInfo;
 use crate::schema::file::{
-    ExportResult, GpgKeysParams, GpgKeysResult, NewerFileReport, OpenElsewhere, OpenResult, OpenedDesign, OpenedDrawing, OpenedFile,
-    OpenedPointCloud, RecoverParams, RecoverResult, RecoveredDesign, RecoveryDiscardParams, RecoveryDiscardResult, RecoveryListParams,
-    RecoveryListResult, SignatureRecord, SignatureReport, VerifyParams, VerifyResult,
+    ExportResult, NewerFileReport, OpenElsewhere, OpenResult, OpenedDesign, OpenedDrawing, OpenedFile, OpenedPointCloud, RecoverParams,
+    RecoverResult, RecoveredDesign, RecoveryDiscardParams, RecoveryDiscardResult, RecoveryListParams, RecoveryListResult,
 };
 use crate::schema::insert_mesh::{InsertMeshParams, MeshInserted};
 use crate::schema::insert_step::{InsertStepParams, StepInserted};
 use crate::schema::new_design::{NewDesignParams, NewDesignResult};
-use crate::schema::save::{SaveAsParams, SaveParams, SaveResult, SignedSave};
+use crate::schema::save::{SaveAsParams, SaveParams, SaveResult};
 use crate::schema::save_mesh::{SaveMeshResult, SlicerDelivery};
 use crate::schema::slicers::{SlicerInfo, SlicersParams, SlicersResult};
 use crate::schema::{TypedContract, output_schema_for};
@@ -57,7 +54,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .noundo()
         .contract(&OPEN_CONTRACT)
         .output(output_schema_for::<OpenResult>)
-        .params("path: .formply design, .dxf/.svg drawing (opens as a new, unsaved design with an XY sketch, using sketch.insert_dxf/sketch.insert_svg units and defaults), or a .step/.stp/.igs/.fcstd/.3dm/.3mf/.stl/.obj/.glb/.gltf/.kicad_pro/.kicad_pcb file (STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ, glTF or KiCad PCB; opens as a new design holding the file as a component named after it, as file.insert_step and file.insert_mesh make), or a .ply/.pcd/.e57/.xyz/.pts/.asc point cloud (opens as a new design holding it, as pointcloud.insert makes; its `units` and `max_points` as there); up?: z|y for a STEP, IGES, FreeCAD, Rhino or glTF file (see file.insert_step and file.insert_mesh); names?: auto|solid|product|instance for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); units?: for an STL or OBJ file (see file.insert_mesh); origin?: bool for a mesh file (see file.insert_mesh); folder?: bool for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); reuse_import?: bool (STEP/IGES: reuse an unchanged import from the local saved-model cache, default true; false recomputes without reading or writing the cache; → import_reused: bool, content_sha256: exact source digest); history?: features|solids for a FreeCAD file (see file.insert_step); reader?: formply|cadmpeg for a STEP, FreeCAD or Rhino file (see file.insert_step); geometry?: meshes|exact for an OpenUSD file (see file.insert_mesh); for a KiCad PCB: thickness?: board thickness in mm (default from the board); components?: bool (default true); copper?: \"overlay\" (default: flat copper just above the board), \"none\" (leave the traces out) or \"mesh\" (modelled with thickness; true also means mesh; pads are included whenever copper is enabled); silkscreen?: bool (default true: the silk shapes and text); color?: \"#rrggbb\" or [r, g, b] (board substrate colour); representation?: mesh|brep (the board itself; default brep: a solid whose faces can be picked); read_only?: bool (a design: saving to its own file is refused, file.save_as keeps the changes elsewhere); verify?: bool (default false: a design's signature is checked and reported, `signature`) → open_elsewhere: {host, user, app, opened} when another FormPly3D has the design open (its lock file is fresh); newer_file: {format, reads_up_to, unknown_changes, not_understood, notice} and warnings when a newer FormPly3D saved it: it opens all the same, and what this version can't read is named there and kept by saving"),
+        .params("path: .formply design, .dxf/.svg drawing (opens as a new, unsaved design with an XY sketch, using sketch.insert_dxf/sketch.insert_svg units and defaults), or a .step/.stp/.igs/.fcstd/.3dm/.3mf/.stl/.obj/.glb/.gltf/.kicad_pro/.kicad_pcb file (STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ, glTF or KiCad PCB; opens as a new design holding the file as a component named after it, as file.insert_step and file.insert_mesh make), or a .ply/.pcd/.e57/.xyz/.pts/.asc point cloud (opens as a new design holding it, as pointcloud.insert makes; its `units` and `max_points` as there); up?: z|y for a STEP, IGES, FreeCAD, Rhino or glTF file (see file.insert_step and file.insert_mesh); names?: auto|solid|product|instance for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); units?: for an STL or OBJ file (see file.insert_mesh); origin?: bool for a mesh file (see file.insert_mesh); folder?: bool for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); reuse_import?: bool (STEP/IGES: reuse an unchanged import from the local saved-model cache, default true; false recomputes without reading or writing the cache; → import_reused: bool, content_sha256: exact source digest); history?: features|solids for a FreeCAD file (see file.insert_step); reader?: formply|cadmpeg for a STEP, FreeCAD or Rhino file (see file.insert_step); geometry?: meshes|exact for an OpenUSD file (see file.insert_mesh); for a KiCad PCB: thickness?: board thickness in mm (default from the board); components?: bool (default true); copper?: \"overlay\" (default: flat copper just above the board), \"none\" (leave the traces out) or \"mesh\" (modelled with thickness; true also means mesh; pads are included whenever copper is enabled); silkscreen?: bool (default true: the silk shapes and text); color?: \"#rrggbb\" or [r, g, b] (board substrate colour); representation?: mesh|brep (the board itself; default brep: a solid whose faces can be picked); read_only?: bool (a design: saving to its own file is refused, file.save_as keeps the changes elsewhere) → open_elsewhere: {host, user, app, opened} when another FormPly3D has the design open (its lock file is fresh); newer_file: {format, reads_up_to, unknown_changes, not_understood, notice} and warnings when a newer FormPly3D saved it: it opens all the same, and what this version can't read is named there and kept by saving"),
     CommandSpec::new("file.insert_step", "Insert STEP", crate::checked!("file.insert_step", insert_step))
         .at("SOLID", "INSERT")
         .icon("import")
@@ -76,26 +73,14 @@ pub static COMMANDS: &[CommandSpec] = &[
         .noundo()
         .contract(&SAVE_CONTRACT)
         .output(output_schema_for::<SaveResult>)
-        .params("path? (default: current file; a name that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); format?: container|json (default: json for .json, otherwise container); compression?: fast|compact (default: fast); cache?: bool (the evaluated model, so the design opens without rebuilding; default: true); preview?: bool (saved display meshes, default: false); overwrite?: bool (replace the design's file even though another program or computer changed it since it was opened or saved; without it that save is refused); sign?: bool (the app's own Save only: sign the save with GnuPG, appending a provenance record; container only; a script is refused); signing_key?: fingerprint or user id (default: GnuPG's default signing key) → signature: {method, fingerprint, user_id?} when signed"),
+        .params("path? (default: current file; a name that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); format?: container|json (default: json for .json, otherwise container); compression?: fast|compact (default: fast); cache?: bool (the evaluated model, so the design opens without rebuilding; default: true); preview?: bool (saved display meshes, default: false); overwrite?: bool (replace the design's file even though another program or computer changed it since it was opened or saved; without it that save is refused)"),
     CommandSpec::new("file.save_as", "Save As", crate::checked!("file.save_as", save_as)).any_part()
         .icon("save")
         .key("Ctrl+Shift+S")
         .noundo()
         .contract(&SAVE_AS_CONTRACT)
         .output(output_schema_for::<SaveResult>)
-        .params("path (a design file name, .formply as a rule; one that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); format?: container|json (default: json for .json, otherwise container); compression?: fast|compact (default: fast); cache?: bool (the evaluated model, so the design opens without rebuilding; default: true); preview?: bool (saved display meshes, default: false); overwrite?: bool (as file.save, when `path` is the design's own file); sign?: bool and signing_key? (as file.save, and likewise only from the app's own Save)"),
-    CommandSpec::new("file.verify", "Verify Signature", crate::checked!("file.verify", verify)).any_part()
-        .icon("shield")
-        .noundo()
-        .contract(&VERIFY_CONTRACT)
-        .output(output_schema_for::<VerifyResult>)
-        .params("path? (default: the design's current file) → {path, status, reason?, truncated, records: [{method, key_id, user_id?, author?, created?, format, covered}]}: status is unsigned, valid, not_covered (signed earlier, saved since without a key), invalid or unsupported"),
-    CommandSpec::new("file.gpg_keys", "Signing Keys", crate::checked!("file.gpg_keys", gpg_keys)).any_part()
-        .icon("shield")
-        .noundo()
-        .contract(&GPG_KEYS_CONTRACT)
-        .output(output_schema_for::<GpgKeysResult>)
-        .params("→ {available, keys: [{fingerprint, key_id, user_id, on_card}]}: the GnuPG secret keys a save can sign with (desktop only)"),
+        .params("path (a design file name, .formply as a rule; one that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); format?: container|json (default: json for .json, otherwise container); compression?: fast|compact (default: fast); cache?: bool (the evaluated model, so the design opens without rebuilding; default: true); preview?: bool (saved display meshes, default: false); overwrite?: bool (as file.save, when `path` is the design's own file)"),
     CommandSpec::new("doc.recovery_list", "Recoverable Designs", crate::checked!("doc.recovery_list", recovery_list)).any_part().icon("restore")
         .noundo()
         .contract(&RECOVERY_LIST_CONTRACT)
@@ -238,8 +223,6 @@ const NEW_DESIGN_CONTRACT: TypedContract<NewDesignParams> = TypedContract::new()
 const EXPORT_CONTRACT: crate::schema::TypedContract<crate::schema::file::ExportParams> = crate::schema::TypedContract::new();
 const SAVE_CONTRACT: TypedContract<SaveParams> = TypedContract::new();
 const SAVE_AS_CONTRACT: TypedContract<SaveAsParams> = TypedContract::new();
-const VERIFY_CONTRACT: TypedContract<VerifyParams> = TypedContract::new();
-const GPG_KEYS_CONTRACT: TypedContract<GpgKeysParams> = TypedContract::new();
 const EXPORT_STEP_CONTRACT: crate::schema::TypedContract<crate::schema::file::ExportStepParams> = crate::schema::TypedContract::new();
 const EXPORT_STL_CONTRACT: crate::schema::TypedContract<crate::schema::file::ExportStlParams> = crate::schema::TypedContract::new();
 const EXPORT_3MF_CONTRACT: crate::schema::TypedContract<crate::schema::file::Export3mfParams> = crate::schema::TypedContract::new();
@@ -1405,17 +1388,6 @@ fn read_kicad_env_name(chars: &mut std::iter::Peekable<std::str::Chars<'_>>, del
 
 fn open(s: &mut Session, p: &Value) -> Result<Value> {
     let path = path_arg(p, "doc.open")?;
-    // A file FormPly3D does not read itself opens with the installed importer that claims its
-    // extension; `format` picks an importer even for a file FormPly3D reads.
-    let format = str_(p, "format");
-    if format.is_some() || !reads_natively(path) {
-        if let Some(importer) = crate::plugin::importer_for(s, path, format)? {
-            let options = p.get("options").filter(|o| !o.is_null()).cloned().unwrap_or_else(|| json!({}));
-            return reply(OpenResult::Imported(crate::plugin::import_file(s, &importer, path, &options)?));
-        }
-    } else if p.get("options").is_some_and(|v| !v.is_null()) {
-        return Err(bad("doc.open", "`options` applies to files an importer plugin opens"));
-    }
     if !formply_io::is_step_path(path) && p.get("names").is_some_and(|v| !v.is_null()) {
         return Err(bad("doc.open", "`names` applies to STEP and IGES files only"));
     }
@@ -1531,48 +1503,17 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
         }));
     }
     let read_only = bool_(p, "read_only").unwrap_or(false);
-    let verify = bool_(p, "verify").unwrap_or(false);
     // Stamped before it is read: a write while it is being read is a change too.
     let disk = formply_io::design_lock::stamp(path);
     let (doc, saved) = read_design(s, path)?;
-    // A file with provenance is evaluated from its timeline, never from a cache the signature
-    // does not cover.
-    let saved = if formply_io::has_design_provenance(path) { None } else { saved };
     let opened = Session::opened_at_validating(doc, saved.as_ref(), Some(path), s.validation());
-    opened_design(s, opened, path, read_only, disk, verify, None)
-}
-
-/// Whether running `command` with `params` runs an installed importer plugin's code:
-/// `file.import` always does; `doc.open` does for a file an installed, enabled importer opens
-/// (one FormPly3D doesn't read itself, or any file with `format`). Reads manifests only.
-pub fn runs_plugin_importer(s: &Session, command: &str, params: &Value) -> bool {
-    if command.eq_ignore_ascii_case("file.import") {
-        return true;
-    }
-    if !command.eq_ignore_ascii_case("doc.open") {
-        return false;
-    }
-    let Some(path) = params.get("path").and_then(Value::as_str) else { return false };
-    let format = params.get("format").and_then(Value::as_str);
-    // An ambiguous claim is refused before any plugin runs; anything else that names an
-    // importer would run it.
-    (format.is_some() || !reads_natively(path)) && !matches!(crate::plugin::importer_for(s, path, format), Ok(None))
-}
-
-/// FormPly3D opens this file with its own readers (a design, drawing, CAD, mesh or point cloud file).
-fn reads_natively(path: &str) -> bool {
-    let extension = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
-    super::drawing_import_command(path).is_some()
-        || formply_io::is_kicad_path(path)
-        || formply_io::formats::open_extensions(true).iter().any(|e| e.eq_ignore_ascii_case(&extension))
-        || matches!(extension.as_str(), "formply" | "json")
+    opened_design(s, opened, path, read_only, disk)
 }
 
 /// Why a file read as a design could not be: with a design's own extension, what the reader said;
 /// with any other, that FormPly3D does not open that kind of file (#18465). A file of another
 /// CAD program reaches the design reader because nothing else claims it, and its words about a
-/// "design container" or an environment resource say nothing of that. An importer plugin can add
-/// support for the format (Preferences › Plugins) (#19238).
+/// "design container" or an environment resource say nothing of that (#19238).
 fn unreadable_design(path: &str, reason: &str) -> EngineError {
     let extension = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or_default();
     if matches!(extension.to_ascii_lowercase().as_str(), "formply" | "json") {
@@ -1580,7 +1521,7 @@ fn unreadable_design(path: &str, reason: &str) -> EngineError {
     }
     let kind = if extension.is_empty() { "this file".to_string() } else { format!(".{extension} files") };
     EngineError::Other(format!(
-        "{path}: FormPly3D can't open {kind}; export STEP (or another format it opens) from the program that made it, or an importer plugin can add this format (Preferences › Plugins) ({reason})"
+        "{path}: FormPly3D can't open {kind}; export STEP (or another format it opens) from the program that made it ({reason})"
     ))
 }
 
@@ -1601,18 +1542,10 @@ fn opened_design(
     path: &str,
     read_only: bool,
     disk: Option<formply_io::design_lock::FileStamp>,
-    verify: bool,
-    checked: Option<Option<formply_io::ProvenanceReport>>,
 ) -> Result<Value> {
     s.replace_design(opened);
     s.disk = disk;
     s.read_only = read_only;
-    s.provenance_chain = formply_io::read_design_provenance_chain_file(path);
-    // A staged open checks on its worker before it lands; the report is then just taken here.
-    s.provenance = match checked {
-        Some(report) => report,
-        None => verify.then(|| formply_io::read_design_provenance_file(path)).flatten(),
-    };
     // A design saved with print faces (by an older version, or with them kept) opens without
     // them when they are not kept (#11512). The rest of it opens as saved, and dropping them is
     // neither an unsaved change nor a step to undo.
@@ -1643,7 +1576,6 @@ fn opened_design(
             notice: file.notice(),
         }),
         warnings: s.doc.newer_file.as_ref().map(|file| file.warnings()),
-        signature: s.provenance.as_ref().map(signature_report),
         param_warnings: Vec::new(),
     }))
 }
@@ -1824,8 +1756,6 @@ fn write(
     preview: bool,
     cache: bool,
     overwrite: bool,
-    sign: bool,
-    signing_key: Option<&str>,
 ) -> Result<Value> {
     // A path outside the script's folders says so first, whatever its name.
     formply_io::vfs::check(path).map_err(|e| EngineError::Other(e.to_string()))?;
@@ -1856,7 +1786,7 @@ fn write(
     if let Some((from, to)) = &renamed {
         rename_design(s, from, to);
     }
-    let r = write_file(s, path, format, compression, preview, cache, sign, signing_key);
+    let r = write_file(s, path, format, compression, preview, cache);
     if r.is_err()
         && let Some((from, to)) = &renamed
     {
@@ -1865,22 +1795,13 @@ fn write(
     r
 }
 
-fn write_file(
-    s: &mut Session,
-    path: &str,
-    format: &str,
-    compression: &str,
-    preview: bool,
-    cache: bool,
-    sign: bool,
-    signing_key: Option<&str>,
-) -> Result<Value> {
+fn write_file(s: &mut Session, path: &str, format: &str, compression: &str, preview: bool, cache: bool) -> Result<Value> {
     let compression = match compression {
         "fast" => formply_io::DesignCompression::Fast,
         "compact" => formply_io::DesignCompression::Compact,
         _ => return Err(bad("file.save", "compression must be fast or compact")),
     };
-    write_bytes(s, path, format, compression, preview, cache, sign, signing_key)
+    write_bytes(s, path, format, compression, preview, cache)
 }
 
 /// Report a requested model cache missing from the file just written. Inspecting the
@@ -1915,57 +1836,11 @@ fn write_bytes(
     compression: formply_io::DesignCompression,
     preview: bool,
     cache: bool,
-    sign: bool,
-    signing_key: Option<&str>,
 ) -> Result<Value> {
-    let chain = s.provenance_chain.clone().unwrap_or_default();
-    let mut signature = None;
-    let mut notes: Vec<String> = Vec::new();
-    // Signing never refuses a save: whatever stops it (no GnuPG, no key, a wrong passphrase, a
-    // cancelled prompt, a script that may not sign), the design is saved unsigned and the save
-    // says why. Only a failure of the save itself stops it.
-    let mut signed_bytes = None;
-    if sign {
-        let why = if !s.signing_allowed {
-            Some("signing is only available from the app's Save, with the key chosen in Preferences; a script cannot sign".to_owned())
-        } else if format != "container" {
-            Some("only a container can carry a signature: save as .formply (format container), not json".to_owned())
-        } else {
-            match write_signed_container(s, &chain, path, compression, preview, cache, signing_key) {
-                Ok(Ok((bytes, signed))) => {
-                    signature = signed;
-                    signed_bytes = Some(bytes);
-                    None
-                }
-                Ok(Err(why)) => Some(why),
-                Err(e) => Some(e.to_string()),
-            }
-        };
-        if let Some(why) = why {
-            notes.push(format!("Saved without a signature, because it could not be signed: {why}"));
-        }
-    }
-    let bytes = if let Some(bytes) = signed_bytes {
-        bytes
-    } else if !chain.records.is_empty() {
-        // A save without a key keeps the history it opened with, so the newest record is reported
-        // as covering an earlier version instead of the chain being destroyed.
-        if format != "container" {
-            match format {
-                "json" => formply_io::write_design(&s.design_at(Some(path))).map_err(|e| EngineError::Other(format!("{path}: {e}")))?,
-                _ => return Err(bad("file.save", "format must be container or json")),
-            }
-        } else {
-            let save =
-                formply_io::ProvenanceSave { source: None, chain: &chain, author: None, tool: Some("FormPly3D"), note: None, created: None };
-            s.design_container_signed(Some(path), compression, preview, cache, &save).map_err(|e| EngineError::Other(format!("{path}: {e}")))?
-        }
-    } else {
-        match format {
-            "container" => s.design_container_at(Some(path), compression, preview, cache)?,
-            "json" => formply_io::write_design(&s.design_at(Some(path))).map_err(|e| EngineError::Other(format!("{path}: {e}")))?,
-            _ => return Err(bad("file.save", "format must be container or json")),
-        }
+    let bytes = match format {
+        "container" => s.design_container_at(Some(path), compression, preview, cache)?,
+        "json" => formply_io::write_design(&s.design_at(Some(path))).map_err(|e| EngineError::Other(format!("{path}: {e}")))?,
+        _ => return Err(bad("file.save", "format must be container or json")),
     };
     let cache_not_saved = missing_save_cache(s, format, cache, &bytes);
     // Cancelled while the design was being prepared (a watched save): nothing is written.
@@ -1978,8 +1853,6 @@ fn write_bytes(
     s.path = Some(path.to_string());
     s.disk = formply_io::design_lock::stamp(path);
     s.read_only = false;
-    s.provenance_chain = formply_io::read_design_provenance_chain(&bytes);
-    s.provenance = None;
     s.mark_saved();
     let bytes_len = bytes.len();
     let mut out = SaveResult {
@@ -1991,16 +1864,7 @@ fn write_bytes(
         cache_not_saved,
         not_kept: None,
         param_warnings: Vec::new(),
-        signature,
     };
-    if bytes_len > formply_io::limits::max_design_bytes() {
-        notes.push(format!(
-            "Saved, but the design is {} MB, over the {} MB \"Largest file to open\" limit: {}",
-            bytes_len >> 20,
-            formply_io::limits::max_design_bytes() >> 20,
-            formply_io::limits::how_to_raise()
-        ));
-    }
     // A newer FormPly3D's file keeps what this version can't read, and its format number. What
     // couldn't go back, because the design was changed around it, is said.
     if s.doc.newer_file.is_some() {
@@ -2014,134 +1878,15 @@ fn write_bytes(
             out.not_kept = Some(lost);
         }
     }
-    if !notes.is_empty() {
-        out.warnings.get_or_insert_with(Vec::new).extend(notes);
+    if bytes_len > formply_io::limits::max_design_bytes() {
+        out.warnings.get_or_insert_with(Vec::new).push(format!(
+            "Saved, but the design is {} MB, over the {} MB \"Largest file to open\" limit: {}",
+            bytes_len >> 20,
+            formply_io::limits::max_design_bytes() >> 20,
+            formply_io::limits::how_to_raise()
+        ));
     }
     serde_json::to_value(out).map_err(|e| bad("file.save", e.to_string()))
-}
-
-/// Write the container with one GnuPG-signed provenance record appended to the session's chain.
-#[cfg(not(target_arch = "wasm32"))]
-fn write_signed_container(
-    s: &Session,
-    chain: &formply_io::ProvenanceChain,
-    path: &str,
-    compression: formply_io::DesignCompression,
-    preview: bool,
-    cache: bool,
-    signing_key: Option<&str>,
-) -> Result<std::result::Result<(Vec<u8>, Option<SignedSave>), String>> {
-    let Some(gpg) = crate::gpg::Gpg::find() else { return Ok(Err("GnuPG was not found on this computer".to_owned())) };
-    let signer = crate::gpg::Signer::new(&gpg, signing_key.map(str::trim).filter(|key| !key.is_empty()));
-    let save = formply_io::ProvenanceSave {
-        source: Some(formply_io::SignatureSource::OpenPgp(&signer)),
-        chain,
-        author: None,
-        tool: Some("FormPly3D"),
-        note: None,
-        created: Some(formply_io::design_lock::now_secs()),
-    };
-    let bytes = s.design_container_signed(Some(path), compression, preview, cache, &save).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    let info = signer.signing_info().ok_or_else(|| EngineError::Other(format!("{path}: GnuPG signed the design but named no key")))?;
-    Ok(Ok((bytes, Some(SignedSave { method: "gpg".to_owned(), fingerprint: info.fingerprint, user_id: info.user_id }))))
-}
-
-/// The browser cannot run GnuPG.
-#[cfg(target_arch = "wasm32")]
-fn write_signed_container(
-    _s: &Session,
-    _chain: &formply_io::ProvenanceChain,
-    _path: &str,
-    _compression: formply_io::DesignCompression,
-    _preview: bool,
-    _cache: bool,
-    _signing_key: Option<&str>,
-) -> Result<std::result::Result<(Vec<u8>, Option<SignedSave>), String>> {
-    Ok(Err("the browser cannot sign; signing needs the desktop app and GnuPG".to_owned()))
-}
-
-/// `file.verify`: check a saved design's signature.
-fn verify(s: &mut Session, p: &Value) -> Result<Value> {
-    let path = match str_(p, "path") {
-        Some(path) if !path.trim().is_empty() => path.to_owned(),
-        _ => s.path.clone().ok_or_else(|| bad("file.verify", "the design has no file yet: give a `path`"))?,
-    };
-    let report = formply_io::read_design_provenance_file_checked(&path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    // An explicit file that is not the design in front is checked without replacing the active
-    // design's report: a tab must not show another file's verification as its own.
-    if s.path.as_deref().is_some_and(|own| super::design_link::same_file(std::path::Path::new(own), std::path::Path::new(&path))) {
-        s.provenance = report.clone();
-    }
-    let signature = match &report {
-        Some(report) => signature_report(report),
-        None => SignatureReport { status: "unsigned".to_owned(), reason: None, truncated: false, records: Vec::new() },
-    };
-    serde_json::to_value(VerifyResult { path, signature }).map_err(|e| bad("file.verify", e.to_string()))
-}
-
-/// `file.gpg_keys`: the GnuPG keys a signed save can use.
-fn gpg_keys(_s: &mut Session, _p: &Value) -> Result<Value> {
-    gpg_keys_result()
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn gpg_keys_result() -> Result<Value> {
-    let Some(gpg) = crate::gpg::Gpg::find() else {
-        return serde_json::to_value(GpgKeysResult { available: false, keys: Vec::new() }).map_err(|e| bad("file.gpg_keys", e.to_string()));
-    };
-    let keys = gpg.secret_keys().map_err(|e| EngineError::Other(format!("GnuPG: {e}")))?;
-    let keys = keys
-        .into_iter()
-        .map(|key| GpgKeyInfo { fingerprint: key.fingerprint, key_id: key.key_id, user_id: key.user_id, on_card: key.on_card })
-        .collect();
-    serde_json::to_value(GpgKeysResult { available: true, keys }).map_err(|e| bad("file.gpg_keys", e.to_string()))
-}
-
-#[cfg(target_arch = "wasm32")]
-fn gpg_keys_result() -> Result<Value> {
-    serde_json::to_value(GpgKeysResult { available: false, keys: Vec::new() }).map_err(|e| bad("file.gpg_keys", e.to_string()))
-}
-
-/// A provenance report as the UI and scripts read it.
-fn signature_report(report: &formply_io::ProvenanceReport) -> SignatureReport {
-    let (status, reason) = match &report.status {
-        formply_io::ProvenanceStatus::Valid => ("valid", None),
-        formply_io::ProvenanceStatus::NotCovered => ("not_covered", None),
-        formply_io::ProvenanceStatus::Invalid(why) => ("invalid", Some(why.clone())),
-        formply_io::ProvenanceStatus::Unsupported(version) => {
-            ("unsupported", Some(format!("a newer FormPly3D wrote this signature (format {version})")))
-        }
-    };
-    let records = report
-        .records
-        .iter()
-        .map(|record| {
-            let (method, key_id, user_id) = match &record.signer {
-                formply_io::ProvenanceSigner::Ed25519 { key_id, .. } => ("ed25519", hex(key_id), None),
-                formply_io::ProvenanceSigner::OpenPgp { fingerprint, user_id } => ("openpgp", fingerprint.clone(), user_id.clone()),
-            };
-            SignatureRecord {
-                method: method.to_owned(),
-                key_id,
-                user_id,
-                author: record.author.clone(),
-                created: record.created,
-                format: record.format.clone(),
-                covered: record.covered,
-            }
-        })
-        .collect();
-    SignatureReport { status: status.to_owned(), reason, truncated: report.chain.truncated, records }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        // Writing to a `String` cannot fail.
-        let _ = write!(&mut out, "{byte:02x}");
-    }
-    out
 }
 
 impl Session {
@@ -2166,9 +1911,6 @@ impl Session {
     pub(crate) fn located(self, path: Option<&str>) -> Self {
         let mut session = self;
         session.path = path.map(str::to_owned);
-        // A saved design keeps its provenance for the next save to append to, whichever path
-        // opened it (the UI, the CLI, recovery, a linked design).
-        session.provenance_chain = path.and_then(formply_io::read_design_provenance_chain_file);
         // A design saved before body names were pinned (#6403) is pinned now, as its first
         // command would pin it: that command pinned them as part of itself, so undoing it went
         // back to the unpinned design, whose fingerprints no evaluated result matched, and the
@@ -2273,8 +2015,6 @@ impl Session {
         self.path.clone_from(&done.path);
         self.disk = done.disk;
         self.read_only = done.read_only;
-        self.provenance_chain.clone_from(&done.provenance_chain);
-        self.provenance.clone_from(&done.provenance);
         self.saved = done.saved.clone();
         self.saved_visibility = done.saved_visibility.clone();
     }
@@ -2316,46 +2056,11 @@ impl Session {
         preview: bool,
         cache: bool,
     ) -> formply_io::Result<Vec<u8>> {
-        self.container_bytes(path, compression, preview, cache, None)
-    }
-
-    /// The container bytes with one signed provenance record appended to `save.chain`.
-    pub fn design_container_signed(
-        &self,
-        path: Option<&str>,
-        compression: formply_io::DesignCompression,
-        preview: bool,
-        cache: bool,
-        save: &formply_io::ProvenanceSave<'_>,
-    ) -> formply_io::Result<Vec<u8>> {
-        self.container_bytes(path, compression, preview, cache, Some(save))
-    }
-
-    fn container_bytes(
-        &self,
-        path: Option<&str>,
-        compression: formply_io::DesignCompression,
-        preview: bool,
-        cache: bool,
-        provenance: Option<&formply_io::ProvenanceSave<'_>>,
-    ) -> formply_io::Result<Vec<u8>> {
         let design = self.design_at(path);
         let geometry = cache.then(|| saved_geometry(self, &design)).flatten();
         let preview = preview.then(|| saved_preview(self)).flatten();
         let thumbnail = cache.then(|| thumbnail::saved(self)).flatten();
-        match provenance {
-            Some(save) => formply_io::write_design_container_with_provenance(
-                &design,
-                compression,
-                preview.as_ref(),
-                geometry.as_ref(),
-                thumbnail.as_deref(),
-                save,
-            ),
-            None => {
-                formply_io::write_design_container_with_thumbnail(&design, compression, preview.as_ref(), geometry.as_ref(), thumbnail.as_deref())
-            }
-        }
+        formply_io::write_design_container_with_thumbnail(&design, compression, preview.as_ref(), geometry.as_ref(), thumbnail.as_deref())
     }
 }
 
@@ -2421,8 +2126,6 @@ fn save(s: &mut Session, p: &Value) -> Result<Value> {
         bool_(p, "preview").unwrap_or(false),
         bool_(p, "cache").unwrap_or(true),
         bool_(p, "overwrite").unwrap_or(false),
-        bool_(p, "sign").unwrap_or(false),
-        str_(p, "signing_key"),
     )
 }
 
@@ -2441,8 +2144,6 @@ fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
         bool_(p, "preview").unwrap_or(false),
         bool_(p, "cache").unwrap_or(true),
         bool_(p, "overwrite").unwrap_or(false),
-        bool_(p, "sign").unwrap_or(false),
-        str_(p, "signing_key"),
     )
 }
 
@@ -3770,32 +3471,6 @@ mod tests {
             assert_eq!(s.doc, before, "a failed open preserves the current design");
         }
         std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    /// #18686: Save As with signing on, on a computer without GnuPG, writes the design unsigned and
-    /// says why, instead of refusing to save.
-    #[test]
-    fn signing_failures_save_unsigned_with_a_warning() {
-        struct Present;
-        impl Drop for Present {
-            fn drop(&mut self) {
-                crate::gpg::tests_without_gpg::set(false);
-            }
-        }
-        crate::gpg::tests_without_gpg::set(true);
-        let _present = Present;
-        let dir = std::env::temp_dir().join(format!("formply-18686-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Unsigned.formply");
-        let mut s = Session { signing_allowed: true, ..Session::default() };
-        s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let out = s.execute("file.save_as", &json!({"path": path.to_string_lossy(), "sign": true})).unwrap();
-        assert!(path.exists(), "the design was written");
-        assert!(out["signature"].is_null(), "{out}");
-        let warning = out["warnings"][0].as_str().unwrap_or_default();
-        assert!(warning.contains("without a signature") && warning.contains("GnuPG was not found"), "{out}");
-        assert!(formply_io::read_design_provenance_chain(&std::fs::read(&path).unwrap()).is_none_or(|chain| chain.records.is_empty()));
-        let _ = std::fs::remove_file(&path);
     }
 
     /// #3044: a save run on a scratch copy of the session (on a worker, so the window keeps

@@ -1705,7 +1705,7 @@ mod tests {
         }
     }
 
-    /// #8155: an ELLIPSE arc (as Fusion writes one) reads as conic pieces of at most a quarter turn,
+    /// #8155: an ELLIPSE arc (as some CAD programs write one) reads as conic pieces of at most a quarter turn,
     /// end to end from the arc's start to its end, that lie on the ellipse all along, not as a
     /// spline fitted through samples. A whole turn stays one ellipse, and whole turns more or less
     /// make no difference.
